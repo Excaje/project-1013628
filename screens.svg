@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 365" role="img" aria-labelledby="title">
+  <title id="title">Gym Workout Log main page sketches with sample training data</title>
+  <style>
+    text { font: 15px Arial,sans-serif; fill: #182638 }
+    .heading { font-size: 22px; font-weight: bold }
+    .tag { font-weight: bold; font-size: 12px; letter-spacing: 1px; fill: #126b59 }
+    .action { fill: white; font-weight: bold }
+    .field { fill: #f0f4f6 }
+    .panel { fill: white; stroke: #c8d5d9 }
+  </style>
+  <rect width="960" height="365" fill="#e4eeef"/>
+  <g transform="translate(16 16)">
+    <rect class="panel" width="296" height="333" rx="12"/>
+    <text class="tag" x="20" y="32">01 / WORKOUTS</text>
+    <text class="heading" x="20" y="70">Training history</text>
+    <text x="20" y="101">2 workouts · 5 sets</text>
+    <rect class="field" x="20" y="119" width="256" height="38" rx="6"/>
+    <text x="32" y="144">Search by exercise or title</text>
+    <text x="20" y="192">23 Dec · Upper body</text>
+    <text x="20" y="229">21 Dec · Leg day</text>
+    <rect x="20" y="270" width="256" height="43" fill="#126b59" rx="6"/>
+    <text class="action" x="90" y="297">+ New workout</text>
+  </g>
+  <g transform="translate(332 16)">
+    <rect class="panel" width="296" height="333" rx="12"/>
+    <text class="tag" x="20" y="32">02 / WORKOUT EDITOR</text>
+    <text class="heading" x="20" y="70">Upper body</text>
+    <text x="20" y="101">23 December 2026</text>
+    <text x="20" y="142">Exercise</text><text x="171" y="142">Kg</text><text x="225" y="142">Reps</text>
+    <rect class="field" x="20" y="154" width="256" height="38" rx="6"/>
+    <text x="29" y="179">Bench press</text><text x="171" y="179">40</text><text x="231" y="179">9</text>
+    <text x="20" y="227">+ Add set</text>
+    <rect x="20" y="270" width="256" height="43" fill="#126b59" rx="6"/>
+    <text class="action" x="98" y="297">Save workout</text>
+  </g>
+  <g transform="translate(648 16)">
+    <rect class="panel" width="296" height="333" rx="12"/>
+    <text class="tag" x="20" y="32">03 / RECORDS</text>
+    <text class="heading" x="20" y="70">Personal bests</text>
+    <text x="20" y="118">Bench press · 23 Dec</text>
+    <rect x="20" y="132" width="256" height="52" rx="6" fill="#d9f4e8"/>
+    <text class="heading" x="32" y="166">40 kg × 9 reps</text>
+    <text x="20" y="224">Squat · 21 Dec</text>
+    <rect class="field" x="20" y="238" width="256" height="52" rx="6"/>
+    <text class="heading" x="32" y="272">50 kg × 6 reps</text>
+  </g>
+</svg>
