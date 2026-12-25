@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} | Gym Workout Log</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header>
+        <nav>
+            <a class="brand" href="{{ url_for('home') }}">
+                <svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true">
+                    <path d="M1 13h30M5 7v12M10 3v20M22 3v20M27 7v12"
+                          stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                Gym Workout Log
+            </a>
+            <a href="#exercises">Exercises</a>
+        </nav>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

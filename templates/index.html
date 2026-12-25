@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block title %}Exercises{% endblock %}
+{% block content %}
+<section id="exercises">
+    <h1>Exercise library</h1>
+    <label for="search">Find an exercise</label>
+    <input type="search" id="search" placeholder="Try press or squat" autocomplete="off">
+    <p id="count" role="status">{{ exercises|length }} exercises</p>
+    <ul>
+        {% for exercise in exercises %}
+        <li>{{ exercise.name }}</li>
+        {% endfor %}
+    </ul>
+</section>
+<script src="{{ url_for('static', filename='search.js') }}"></script>
+{% endblock %}
