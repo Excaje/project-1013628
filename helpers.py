@@ -1,6 +1,17 @@
 import sqlite3
+from functools import wraps
 
-from flask import current_app, g
+from flask import current_app, g, redirect, session, url_for
+
+
+def login_required(view):
+    @wraps(view)
+    def protected_view(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect(url_for("login"))
+        return view(*args, **kwargs)
+
+    return protected_view
 
 
 def get_db():

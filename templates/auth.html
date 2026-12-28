@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% set heading = "Create account" if registering else "Log in" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<section class="auth">
+    <h1>{{ heading }}</h1>
+    <form method="post">
+        <input type="hidden" name="token" value="{{ session.token }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required
+               minlength="3" maxlength="30" value="{{ request.form.get('username', '') }}">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required
+               autocomplete="{{ 'new-password' if registering else 'current-password' }}"
+               minlength="8" maxlength="128">
+        {% if registering %}
+        <p>Use 3–30 characters for your username and 8–128 for your password.</p>
+        <label for="confirmation">Confirm password</label>
+        <input id="confirmation" name="confirmation" type="password" required
+               autocomplete="new-password" minlength="8" maxlength="128">
+        {% endif %}
+        <button type="submit">{{ heading }}</button>
+    </form>
+    {% if registering %}
+    <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    {% else %}
+    <p>New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+    {% endif %}
+</section>
+{% endblock %}

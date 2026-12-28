@@ -16,9 +16,20 @@
                 </svg>
                 Gym Workout Log
             </a>
-            <a href="#exercises">Exercises</a>
+            {% if session.user_id %}
+            <form class="account" action="{{ url_for('logout') }}" method="post">
+                <span>{{ session.username }}</span>
+                <input type="hidden" name="token" value="{{ session.token }}">
+                <button type="submit">Log out</button>
+            </form>
+            {% endif %}
         </nav>
     </header>
-    <main>{% block content %}{% endblock %}</main>
+    <main>
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="notice {{ category }}" role="alert">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
 </body>
 </html>

@@ -1,7 +1,11 @@
+import secrets
+import sqlite3
 from pathlib import Path
 
-from flask import Flask, render_template
-from helpers import close_db, get_db, init_db
+from flask import Flask, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from helpers import close_db, get_db, init_db, login_required
 
 
 app = Flask(__name__)
@@ -11,8 +15,89 @@ app.teardown_appcontext(close_db)
 with app.app_context():
     init_db()
 
+# Keep the session signing key in the local, Git-ignored instance folder.
+key_file = Path(app.instance_path) / "session.key"
+if not key_file.exists():
+    key_file.write_bytes(secrets.token_bytes(32))
+app.secret_key = key_file.read_bytes()
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+
+@app.before_request
+def check_form_token():
+    if "token" not in session:
+        session["token"] = secrets.token_hex(24)
+    if request.method == "POST" and request.form.get("token") != session["token"]:
+        flash("This form has expired. Please try again.", "error")
+        return redirect(url_for("home") if "user_id" in session else url_for("login"))
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if "user_id" in session:
+        return redirect(url_for("home"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirmation = request.form.get("confirmation", "")
+
+        if not 3 <= len(username) <= 30:
+            flash("Use 3 to 30 characters for your username.", "error")
+        elif not 8 <= len(password) <= 128 or not password.strip():
+            flash("Use 8 to 128 characters and include a non-space character.", "error")
+        elif password != confirmation:
+            flash("The passwords do not match.", "error")
+        else:
+            db = get_db()
+            try:
+                with db:
+                    db.execute(
+                        "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+                        (username, generate_password_hash(password)),
+                    )
+            except sqlite3.IntegrityError:
+                flash("That username is taken. Choose another one.", "error")
+            else:
+                flash("Account created. Log in to continue.", "success")
+                return redirect(url_for("login"))
+
+    return render_template("auth.html", registering=True)
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if "user_id" in session:
+        return redirect(url_for("home"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        user = get_db().execute(
+            "SELECT id, username, password_hash FROM users WHERE username = ?",
+            (username,),
+        ).fetchone()
+
+        if user and len(password) <= 128 and check_password_hash(user["password_hash"], password):
+            session.clear()
+            session["user_id"] = user["id"]
+            session["username"] = user["username"]
+            return redirect(url_for("home"))
+
+        flash("Incorrect username or password.", "error")
+
+    return render_template("auth.html", registering=False)
+
+
+@app.post("/logout")
+@login_required
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
 
 @app.get("/")
+@login_required
 def home():
     exercises = get_db().execute("SELECT name FROM exercises ORDER BY name").fetchall()
     return render_template("index.html", exercises=exercises)

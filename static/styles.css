@@ -54,3 +54,33 @@ li {
     border-radius: 10px;
 }
 li::before { content: ""; display: inline-block; width: 4px; height: 14px; margin-right: 12px; background: #16825d; }
+
+.account { display: flex; align-items: center; gap: 16px; color: white; }
+.account span { overflow-wrap: anywhere; }
+button {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 18px;
+    background: #a9f3cf;
+    color: #142c30;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.auth, .notice {
+    max-width: 440px;
+    margin: 32px auto;
+    padding: clamp(18px, 4vw, 32px);
+    border-radius: 16px;
+    background: white;
+    border: 1px solid #d4e1dd;
+}
+.auth h1 { margin: 0 0 24px; font-size: 2rem; }
+.auth input { margin-bottom: 18px; }
+.auth p { color: #46605a; font-size: 0.95rem; }
+.auth a { color: #116448; font-weight: 600; }
+.auth button { width: 100%; background: #116448; color: white; }
+button:hover { filter: brightness(0.92); }
+.notice { padding: 14px 18px; }
+.error { color: #932323; background: #ffefef; }
+.success { color: #13563f; background: #e0f8ec; }
