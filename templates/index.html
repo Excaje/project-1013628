@@ -1,8 +1,32 @@
 {% extends "layout.html" %}
-{% block title %}Exercises{% endblock %}
+{% block title %}Training history{% endblock %}
 {% block content %}
+<div class="history-heading">
+    <h1>Training history</h1>
+    <a class="primary" href="{{ url_for('new_workout') }}">+ New workout</a>
+</div>
+{% if workouts %}
+<p>{{ workouts|length }} workout{{ 's' if workouts|length != 1 }} &middot;
+   {{ set_count }} set{{ 's' if set_count != 1 }}</p>
+{% for workout in workouts %}
+<details class="workout">
+    <summary>
+        <time datetime="{{ workout.date }}">{{ workout.date }}</time>
+        {{ workout.title }} &middot; {{ workout.sets|length }} set{{ 's' if workout.sets|length != 1 }}
+    </summary>
+    <ol>
+        {% for entry in workout.sets %}
+        <li>{{ entry.name }} &middot; {{ entry.weight_kg }} kg &times; {{ entry.reps }} reps</li>
+        {% endfor %}
+    </ol>
+</details>
+{% endfor %}
+{% else %}
+<p>No workouts yet. Select New workout to log your first set.</p>
+{% endif %}
+
 <section id="exercises">
-    <h1>Exercise library</h1>
+    <h2>Exercise library</h2>
     <label for="search">Find an exercise</label>
     <input type="search" id="search" placeholder="Try press or squat" autocomplete="off">
     <p id="count" role="status">{{ exercises|length }} exercises</p>

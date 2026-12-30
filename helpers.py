@@ -1,5 +1,7 @@
 import sqlite3
+from datetime import date
 from functools import wraps
+from math import isfinite
 
 from flask import current_app, g, redirect, session, url_for
 
@@ -44,3 +46,31 @@ def init_db():
         for name in names:
             db.execute("INSERT INTO exercises (name) VALUES (?)", (name,))
         db.commit()
+
+
+def validate_workout(title, workout_date, rows, exercises):
+    if not 1 <= len(title) <= 80:
+        return "Enter a workout name of up to 80 characters."
+
+    try:
+        day = date.fromisoformat(workout_date)
+    except ValueError:
+        return "Enter a valid workout date."
+    if day.isoformat() != workout_date or day > date.today():
+        return "Choose today or an earlier date."
+
+    if not rows:
+        return "Add at least one complete set."
+    valid_ids = {str(exercise["id"]) for exercise in exercises}
+    for number, (exercise_id, weight, reps) in enumerate(rows, start=1):
+        if exercise_id not in valid_ids:
+            return f"Choose an exercise for set {number}."
+        try:
+            kg = float(weight)
+        except ValueError:
+            return f"Enter a weight in kg for set {number}."
+        if not isfinite(kg) or kg < 0 or "_" in weight:
+            return f"Use a non-negative weight for set {number}."
+        if not reps.isdecimal() or len(reps) > 5 or int(reps) < 1:
+            return f"Enter 1 to 99999 whole reps for set {number}."
+    return None

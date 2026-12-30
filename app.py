@@ -1,11 +1,12 @@
 import secrets
 import sqlite3
+from datetime import date
 from pathlib import Path
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from helpers import close_db, get_db, init_db, login_required
+from helpers import close_db, get_db, init_db, login_required, validate_workout
 
 
 app = Flask(__name__)
@@ -99,5 +100,67 @@ def logout():
 @app.get("/")
 @login_required
 def home():
-    exercises = get_db().execute("SELECT name FROM exercises ORDER BY name").fetchall()
-    return render_template("index.html", exercises=exercises)
+    db = get_db()
+    exercises = db.execute("SELECT name FROM exercises ORDER BY name").fetchall()
+    rows = db.execute(
+        """SELECT w.id, w.title, w.workout_date, e.name, s.weight_kg, s.reps
+           FROM workouts AS w
+           JOIN sets AS s ON s.workout_id = w.id
+           JOIN exercises AS e ON e.id = s.exercise_id
+           WHERE w.user_id = ?
+           ORDER BY w.workout_date DESC, w.id DESC, s.id""",
+        (session["user_id"],),
+    ).fetchall()
+
+    # Keep the sets of each workout together, even on days with two workouts.
+    workouts = {}
+    for row in rows:
+        if row["id"] not in workouts:
+            workouts[row["id"]] = {
+                "title": row["title"], "date": row["workout_date"], "sets": []
+            }
+        workouts[row["id"]]["sets"].append(row)
+
+    return render_template("index.html", exercises=exercises,
+                           workouts=workouts.values(), set_count=len(rows))
+
+
+@app.route("/workouts/new", methods=["GET", "POST"])
+@login_required
+def new_workout():
+    db = get_db()
+    exercises = db.execute("SELECT id, name FROM exercises ORDER BY name").fetchall()
+    today = date.today().isoformat()
+    title = request.form.get("title", "").strip()
+    workout_date = today
+    rows = []
+
+    if request.method == "POST":
+        ids = request.form.getlist("exercise_id")
+        weights = request.form.getlist("weight")
+        reps = request.form.getlist("reps")
+        if len(ids) == len(weights) == len(reps):
+            rows = list(zip(ids, weights, reps))
+
+        workout_date = request.form.get("workout_date", "")
+        error = validate_workout(title, workout_date, rows, exercises)
+        if error:
+            flash(error, "error")
+        else:
+            # Save the workout and all its sets in one transaction.
+            with db:
+                workout = db.execute(
+                    "INSERT INTO workouts (user_id, workout_date, title) VALUES (?, ?, ?)",
+                    (session["user_id"], workout_date, title),
+                )
+                for exercise_id, weight, count in rows:
+                    db.execute(
+                        "INSERT INTO sets (workout_id, exercise_id, weight_kg, reps) VALUES (?, ?, ?, ?)",
+                        (workout.lastrowid, int(exercise_id), float(weight), int(count)),
+                    )
+            flash("Workout saved.", "success")
+            return redirect(url_for("home"))
+
+    return render_template("workout.html", today=today, title=title,
+                           workout_date=workout_date, exercises=exercises,
+                           rows=rows or [("", "", "")])
