@@ -3,7 +3,7 @@
 {% block content %}
 <div class="history-heading">
     <h1>Training history</h1>
-    <a class="primary" href="{{ url_for('new_workout') }}">+ New workout</a>
+    <a class="primary" href="{{ url_for('workout_form') }}">+ New workout</a>
 </div>
 {% if workouts %}
 <p>{{ workouts|length }} workout{{ 's' if workouts|length != 1 }} &middot;
@@ -19,6 +19,17 @@
         <li>{{ entry.name }} &middot; {{ entry.weight_kg }} kg &times; {{ entry.reps }} reps</li>
         {% endfor %}
     </ol>
+    <div class="workout-actions">
+        <a href="{{ url_for('workout_form', workout_id=workout.id) }}">Edit workout</a>
+        <details class="delete">
+            <summary>Delete workout</summary>
+            <form method="post" action="{{ url_for('delete_workout', workout_id=workout.id) }}">
+                <input type="hidden" name="token" value="{{ session.token }}">
+                <p>Delete &ldquo;{{ workout.title }}&rdquo; and all its sets? This cannot be undone.</p>
+                <button type="submit" name="confirm" value="yes">Yes, delete workout</button>
+            </form>
+        </details>
+    </div>
 </details>
 {% endfor %}
 {% else %}

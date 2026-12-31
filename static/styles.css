@@ -137,3 +137,16 @@ ol { padding-left: 24px; margin-bottom: 0; }
     .set-row label:first-of-type, .set-row button { grid-column: 1 / -1; }
     time { display: block; }
 }
+
+.workout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 16px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #d4e1dd;
+}
+.workout-actions a { color: #116448; font-weight: 600; }
+.delete summary { color: #932323; }
+.delete button { background: #932323; color: white; }

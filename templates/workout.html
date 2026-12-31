@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
-{% block title %}New workout{% endblock %}
+{% block title %}{{ "Edit workout" if editing else "New workout" }}{% endblock %}
 {% block content %}
-<h1>New workout</h1>
+<h1>{{ "Edit workout" if editing else "New workout" }}</h1>
 <form class="editor" method="post">
     <input type="hidden" name="token" value="{{ session.token }}">
     <label>Workout name
@@ -20,7 +20,7 @@
                 <select name="exercise_id" required>
                     <option value="">Choose exercise</option>
                     {% for exercise in exercises %}
-                    <option value="{{ exercise.id }}" {% if selected == exercise.id|string %}selected{% endif %}>{{ exercise.name }}</option>
+                    <option value="{{ exercise.id }}" {% if selected|string == exercise.id|string %}selected{% endif %}>{{ exercise.name }}</option>
                     {% endfor %}
                 </select>
             </label>
@@ -37,7 +37,7 @@
     <button type="button" id="add-set">+ Add set</button>
     <div class="actions">
         <a href="{{ url_for('home') }}">Cancel</a>
-        <button class="primary" type="submit">Save workout</button>
+        <button class="primary" type="submit">{{ "Save changes" if editing else "Save workout" }}</button>
     </div>
 </form>
 <script src="{{ url_for('static', filename='sets.js') }}"></script>

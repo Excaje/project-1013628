@@ -3,7 +3,7 @@ import sqlite3
 from datetime import date
 from pathlib import Path
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from helpers import close_db, get_db, init_db, login_required, validate_workout
@@ -117,7 +117,7 @@ def home():
     for row in rows:
         if row["id"] not in workouts:
             workouts[row["id"]] = {
-                "title": row["title"], "date": row["workout_date"], "sets": []
+                "id": row["id"], "title": row["title"], "date": row["workout_date"], "sets": []
             }
         workouts[row["id"]]["sets"].append(row)
 
@@ -126,16 +126,34 @@ def home():
 
 
 @app.route("/workouts/new", methods=["GET", "POST"])
+@app.route("/workouts/<int:workout_id>/edit", methods=["GET", "POST"])
 @login_required
-def new_workout():
+def workout_form(workout_id=None):
     db = get_db()
     exercises = db.execute("SELECT id, name FROM exercises ORDER BY name").fetchall()
     today = date.today().isoformat()
-    title = request.form.get("title", "").strip()
+    title = ""
     workout_date = today
     rows = []
 
+    if workout_id is not None:
+        workout = db.execute(
+            "SELECT title, workout_date FROM workouts WHERE id = ? AND user_id = ?",
+            (workout_id, session["user_id"]),
+        ).fetchone()
+        if workout is None:
+            abort(404)
+
+        if request.method == "GET":
+            title = workout["title"]
+            workout_date = workout["workout_date"]
+            rows = db.execute(
+                "SELECT exercise_id, weight_kg, reps FROM sets WHERE workout_id = ? ORDER BY id",
+                (workout_id,),
+            ).fetchall()
+
     if request.method == "POST":
+        title = request.form.get("title", "").strip()
         ids = request.form.getlist("exercise_id")
         weights = request.form.getlist("weight")
         reps = request.form.getlist("reps")
@@ -149,18 +167,52 @@ def new_workout():
         else:
             # Save the workout and all its sets in one transaction.
             with db:
-                workout = db.execute(
-                    "INSERT INTO workouts (user_id, workout_date, title) VALUES (?, ?, ?)",
-                    (session["user_id"], workout_date, title),
-                )
+                if workout_id is None:
+                    result = db.execute(
+                        "INSERT INTO workouts (user_id, workout_date, title) VALUES (?, ?, ?)",
+                        (session["user_id"], workout_date, title),
+                    )
+                    workout_id = result.lastrowid
+                else:
+                    result = db.execute(
+                        "UPDATE workouts SET title = ?, workout_date = ? WHERE id = ? AND user_id = ?",
+                        (title, workout_date, workout_id, session["user_id"]),
+                    )
+                    if result.rowcount == 0:
+                        abort(404)
+                    # Replace the previous sets with the submitted list in its new order.
+                    db.execute("DELETE FROM sets WHERE workout_id = ?", (workout_id,))
+
                 for exercise_id, weight, count in rows:
                     db.execute(
                         "INSERT INTO sets (workout_id, exercise_id, weight_kg, reps) VALUES (?, ?, ?, ?)",
-                        (workout.lastrowid, int(exercise_id), float(weight), int(count)),
+                        (workout_id, int(exercise_id), float(weight), int(count)),
                     )
             flash("Workout saved.", "success")
             return redirect(url_for("home"))
 
     return render_template("workout.html", today=today, title=title,
+                           editing=workout_id is not None,
                            workout_date=workout_date, exercises=exercises,
                            rows=rows or [("", "", "")])
+
+
+@app.post("/workouts/<int:workout_id>/delete")
+@login_required
+def delete_workout(workout_id):
+    if request.form.get("confirm") != "yes":
+        flash("Confirm deletion before removing a workout.", "error")
+        return redirect(url_for("home"))
+
+    db = get_db()
+    with db:
+        # The foreign key removes the sets belonging to this workout.
+        result = db.execute(
+            "DELETE FROM workouts WHERE id = ? AND user_id = ?",
+            (workout_id, session["user_id"]),
+        )
+        if result.rowcount == 0:
+            abort(404)
+
+    flash("Workout deleted.", "success")
+    return redirect(url_for("home"))
