@@ -6,7 +6,7 @@ from pathlib import Path
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from helpers import close_db, get_db, init_db, login_required, validate_workout
+from helpers import close_db, find_personal_bests, get_db, init_db, login_required, validate_workout
 
 
 app = Flask(__name__)
@@ -216,3 +216,30 @@ def delete_workout(workout_id):
 
     flash("Workout deleted.", "success")
     return redirect(url_for("home"))
+
+
+@app.get("/records")
+@login_required
+def records():
+    db = get_db()
+    totals = db.execute(
+        """SELECT COUNT(DISTINCT w.id) AS workouts, COUNT(s.id) AS sets,
+                  COALESCE(SUM(s.reps), 0) AS reps
+           FROM workouts AS w
+           JOIN sets AS s ON s.workout_id = w.id
+           WHERE w.user_id = ?""",
+        (session["user_id"],),
+    ).fetchone()
+
+    # Read the current sets so edits and deletions also update the records.
+    rows = db.execute(
+        """SELECT e.name, s.weight_kg, s.reps, w.workout_date, w.title
+           FROM workouts AS w
+           JOIN sets AS s ON s.workout_id = w.id
+           JOIN exercises AS e ON e.id = s.exercise_id
+           WHERE w.user_id = ?
+           ORDER BY e.name, w.workout_date, w.id, s.id""",
+        (session["user_id"],),
+    )
+    bests = find_personal_bests(rows)
+    return render_template("records.html", totals=totals, bests=bests)

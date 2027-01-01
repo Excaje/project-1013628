@@ -74,3 +74,21 @@ def validate_workout(title, workout_date, rows, exercises):
         if not reps.isdecimal() or len(reps) > 5 or int(reps) < 1:
             return f"Enter 1 to 99999 whole reps for set {number}."
     return None
+
+
+def find_personal_bests(rows):
+    bests = {}
+    for row in rows:
+        name = row["name"]
+        if name not in bests:
+            bests[name] = row
+            continue
+
+        # Rows arrive oldest first, so an exact tie keeps the original date.
+        best = bests[name]
+        if row["weight_kg"] > best["weight_kg"]:
+            bests[name] = row
+        elif row["weight_kg"] == best["weight_kg"] and row["reps"] > best["reps"]:
+            bests[name] = row
+
+    return bests

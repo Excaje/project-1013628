@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% block title %}Personal bests{% endblock %}
+{% block content %}
+<div class="history-heading">
+    <h1>Personal bests</h1>
+    <a class="primary" href="{{ url_for('workout_form') }}">+ New workout</a>
+</div>
+<h2>All-time totals</h2>
+<dl class="totals">
+    <div><dt>Workouts</dt><dd>{{ totals.workouts }}</dd></div>
+    <div><dt>Sets</dt><dd>{{ totals.sets }}</dd></div>
+    <div><dt>Reps</dt><dd>{{ totals.reps }}</dd></div>
+</dl>
+{% if bests %}
+<h2>Best set by exercise</h2>
+<p>The heaviest set wins. At the same weight, more reps win.
+   Exact ties keep the earliest date.</p>
+<div class="records">
+    {% for name, best in bests.items() %}
+    <article class="workout">
+        <h3>{{ name }}</h3>
+        <p class="result">
+            {% if best.weight_kg == 0 %}Bodyweight{% else %}{{ best.weight_kg }} kg{% endif %}
+            &times; {{ best.reps }} rep{{ 's' if best.reps != 1 }}
+        </p>
+        <time datetime="{{ best.workout_date }}">{{ best.workout_date }}</time>
+        {{ best.title }}
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<p>Log your first workout to see your personal bests here.</p>
+{% endif %}
+{% endblock %}

@@ -150,3 +150,34 @@ ol { padding-left: 24px; margin-bottom: 0; }
 .workout-actions a { color: #116448; font-weight: 600; }
 .delete summary { color: #932323; }
 .delete button { background: #932323; color: white; }
+
+.totals, .records {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+.totals { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.totals div {
+    padding: 16px;
+    border-radius: 12px;
+    color: white;
+    background: #142c30;
+}
+.totals dd {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #a9f3cf;
+    overflow-wrap: anywhere;
+}
+.records { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.records article, .records h3 { margin: 0; }
+.result {
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: #e0f8ec;
+    color: #13563f;
+    font-size: 1.25rem;
+    font-weight: 700;
+}

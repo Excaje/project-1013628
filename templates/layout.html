@@ -17,6 +17,8 @@
                 Gym Workout Log
             </a>
             {% if session.user_id %}
+            <a href="{{ url_for('home') }}">History</a>
+            <a href="{{ url_for('records') }}">Personal bests</a>
             <form class="account" action="{{ url_for('logout') }}" method="post">
                 <span>{{ session.username }}</span>
                 <input type="hidden" name="token" value="{{ session.token }}">
